@@ -12,7 +12,7 @@ cookies, take over browsers via CDP, and orchestrate the synchronizer.
 ## Install the skill
 
 ```bash
-npx skills add https://github.com/argus-browser/argus-browser --skill argus-browser
+npx skills add https://github.com/ArgusBrowser/argus-browser --skill argus-browser
 ```
 
 Requirements: the Argus Browser desktop app must be installed and running (its Local API
