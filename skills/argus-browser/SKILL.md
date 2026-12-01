@@ -24,13 +24,20 @@ curl -s http://127.0.0.1:50325/status
 
 If this fails, tell the user to start the Argus Browser desktop app. Do not retry in a loop.
 
-- Requests from localhost need **no authentication**.
-- Only when the API is exposed remotely (`0.0.0.0`) is `Authorization: Bearer <api-key>` required.
+- Localhost requests require `Authorization: Bearer <api-key>` when API verification is enabled.
+- Remote clients require the configured key when remote exposure is enabled. Do not enable remote exposure or disable verification just to fix a connection.
+- Obtain credentials through the user's configured secret mechanism; never put keys in this Skill, chat output or committed examples. On HTTP 401, stop and ask the user to check API settings.
+
+For a first read-only sample, check `/status`, then request page 1 with limit 3 from
+`POST /api/v2/browser-profile/list`. Print only profile IDs/numbers and the returned total,
+not raw responses, proxy credentials or account fields. Do not launch a profile to test connectivity.
+Installing this Skill does not configure MCP or grant permission to mutate profiles.
 
 ## Response envelope
 
 Every endpoint returns `{"code": 0, "msg": "success", "data": {...}}`. Success is **`code === 0`**
-(HTTP status is always 200 — never judge by HTTP status). On failure `msg` explains the error.
+(both HTTP success and `code === 0` are required). Authentication/rate-limit failures can use
+non-200 HTTP statuses. Do not dump raw failure payloads into logs or chat.
 
 ## Core workflow: launch a profile and take over via CDP
 
@@ -56,11 +63,11 @@ const page = ctx.pages()[0] ?? await ctx.newPage();
 await page.goto('https://example.com');
 ```
 
-> **CRITICAL — do not enable the CDP `Network` domain.** The Argus engine aborts if a CDP client
-> enables `Network` (it crashes on the first cookie-bearing response). Playwright's
-> `connectOverCDP` as shown above is the proven path. With Puppeteer, `puppeteer.connect()` is safe
-> only for raw target work — **never call `browser.pages()` or `browser.newPage()`** (both enable
-> `Network` per target). To open a tab without a driver, use the `open-url` endpoint below.
+Current macOS 148/149 kernels are regression-tested with `Network.enable` and a cookie-bearing
+response. Playwright `connectOverCDP`, page enumeration/new pages, and raw CDP Network sessions are
+supported on those builds. For an older or unverified kernel—especially a Windows build whose
+release predates this gate—prefer the basic flow above and run the repository's
+`verify:cdp-network` check before depending on Network events.
 
 Launching a browser consumes the account's daily-open quota — launch deliberately, not
 speculatively.
@@ -134,4 +141,4 @@ operate the master window (by hand or CDP) while the rest follow → `sync/stop`
 - [references/browser-profile.md](references/browser-profile.md) — start/stop/list/create/update/delete, cookies, cache clearing, trash
 - [references/group-proxy.md](references/group-proxy.md) — groups, proxy CRUD, proxy check
 - [references/sync.md](references/sync.md) — synchronizer endpoints and parameters
-- [references/misc.md](references/misc.md) — extensions, marketplace, members, account
+- [references/misc.md](references/misc.md) — extensions, members, account

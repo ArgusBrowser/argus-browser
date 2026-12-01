@@ -25,7 +25,8 @@ Absent flags fall through to the profile's saved settings; nothing is persisted.
 
 - Playwright: `chromium.connectOverCDP('http://127.0.0.1:' + debug_port)` — recommended.
 - Selenium: use `ws.selenium` as the debugger address with the returned `webdriver` binary.
-- **Never enable the CDP `Network` domain** (see SKILL.md) — the engine aborts.
+- macOS 148/149 builds are regression-tested with `Network.enable` and cookie-bearing responses.
+  Run `verify:cdp-network` before relying on Network events from an older or unverified kernel.
 
 ## POST /api/v2/browser-profile/stop
 

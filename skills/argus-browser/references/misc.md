@@ -1,4 +1,4 @@
-# Extensions, marketplace, members, account
+# Extensions, members, account
 
 Base URL `http://127.0.0.1:50325`. Success = `code === 0`.
 
@@ -20,16 +20,6 @@ No params. → `{ list: [{ id, dir, enabled }] }` — locally installed extensio
 
 Extension categories (cloud-backed). Query: `category_id?`, `page?`, `limit?` (default 10, max 100).
 → `{ list: [{ category_id, category_name, remark, extension_count }], page, page_size }`
-
-## Marketplace (profile templates)
-
-### GET /api/v1/marketplace
-
-Query: `category?`, `search?`. → `{ list: [{ template_id, ... }] }` (cloud-backed).
-
-### POST /api/v1/marketplace/import
-
-`{ template_id (required) }` — imports a template into the account.
 
 ## Members / account
 
