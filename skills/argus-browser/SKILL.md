@@ -1,17 +1,26 @@
 ---
 name: argus-browser
-description: "Operate Argus Browser via its Local API (http://127.0.0.1:50325). Use when the user asks to open/launch/start a browser profile or environment (打开环境、打开浏览器、启动 profile、开窗口), create/update/delete/list profiles (创建环境、批量建号), manage groups/proxies/cookies (分组、代理、指纹环境), take over a running browser with Playwright/Puppeteer via CDP, or drive many windows at once with the synchronizer (同步器、群控). Applies whenever the user mentions Argus, ArgusBrowser, or argus-browser."
+description: "Operate Argus Browser through its MCP tools or its Local API (http://127.0.0.1:50325). Use when the user asks to open/launch/start a browser profile or environment (打开环境、打开浏览器、启动 profile、开窗口), create/update/delete/list profiles (创建环境、批量建号), manage groups/proxies/cookies (分组、代理), do a task in a logged-in profile's browser, turn a task into a scheduled RPA script (RPA 脚本、定时任务、自动化流程), take over a running browser with Playwright/Puppeteer via CDP, or drive many windows at once with the synchronizer (同步器、群控). Applies whenever the user mentions Argus, ArgusBrowser, or argus-browser."
 ---
 
-# Argus Browser Local API
+# Argus Browser
 
-Argus Browser is a multi-account browser automation platform (antidetect browser + RPA). The desktop
-app runs a **Local API** on `http://127.0.0.1:50325` — an AdsPower-compatible REST interface. Every
-operation in this skill is a plain `curl` call; no SDK or CLI is required.
+Argus Browser is a local-first browser automation workspace: isolated browser profiles that keep
+their logins, plus RPA scripts that run on the user's machine. There are two ways to operate it.
 
-> **If the Argus MCP server is configured** in this agent (`@argus-browser/mcp-server`, tools like
-> `launch_browser` / `list_profiles`), prefer those MCP tools. Use this skill's direct HTTP calls
-> when MCP is not set up.
+**MCP tools — use these when they are available** (tools like `list_profiles`, `page_snapshot`,
+`argus_rpa_begin_build`):
+
+- [references/mcp.md](references/mcp.md) — connect, pick a profile, read and act on a page, record
+  a trace, and the rules for sensitive actions
+- [references/rpa-workflow.md](references/rpa-workflow.md) — turn a task that worked into a
+  validated, tested, scheduled RPA script; output destinations including Google Sheets; the human
+  approval that every Facebook/Instagram write needs
+
+**Local API — when MCP is not set up.** The desktop app runs an AdsPower-compatible REST interface
+on `http://127.0.0.1:50325`. Everything in the rest of this file is a plain `curl` call; no SDK or
+CLI is required. The Local API manages profiles and browsers; building and scheduling RPA scripts
+needs MCP.
 
 ## Prerequisites
 
@@ -63,11 +72,10 @@ const page = ctx.pages()[0] ?? await ctx.newPage();
 await page.goto('https://example.com');
 ```
 
-Current macOS 148/149 kernels are regression-tested with `Network.enable` and a cookie-bearing
-response. Playwright `connectOverCDP`, page enumeration/new pages, and raw CDP Network sessions are
-supported on those builds. For an older or unverified kernel—especially a Windows build whose
-release predates this gate—prefer the basic flow above and run the repository's
-`verify:cdp-network` check before depending on Network events.
+Current kernels are regression-tested with `Network.enable` and a cookie-bearing response.
+Playwright `connectOverCDP`, page enumeration/new pages, and raw CDP Network sessions are
+supported. If a profile is pinned to an older kernel, prefer the basic flow above and check that
+Network events work before depending on them.
 
 Launching a browser consumes the account's daily-open quota — launch deliberately, not
 speculatively.
@@ -138,6 +146,9 @@ operate the master window (by hand or CDP) while the rest follow → `sync/stop`
 
 ## Full parameter reference
 
+- [references/mcp.md](references/mcp.md) — MCP: connecting, page tools, traces, rules
+- [references/rpa-workflow.md](references/rpa-workflow.md) — MCP: building, testing, scheduling RPA scripts
+- [templates/codex-AGENTS.md](templates/codex-AGENTS.md) — a self-contained AGENTS.md for Codex, which reads AGENTS.md instead of skills; includes the Codex MCP config
 - [references/browser-profile.md](references/browser-profile.md) — start/stop/list/create/update/delete, cookies, cache clearing, trash
 - [references/group-proxy.md](references/group-proxy.md) — groups, proxy CRUD, proxy check
 - [references/sync.md](references/sync.md) — synchronizer endpoints and parameters
